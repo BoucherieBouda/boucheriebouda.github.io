@@ -1,23 +1,35 @@
-نظام أسعار ملحمة بودة - MySQL + PHP
+ملحمة بودة — نسخة GitHub Pages + Supabase
 
 الملفات:
-database.sql       الجداول والقطع الـ26 والأسعار الابتدائية الموجودة في HTML الأصلي.
-config.php         إعدادات اتصال قاعدة البيانات.
-api/prices.php     واجهة قراءة الأسعار من الموقع.
-admin.php          لوحة إدارة الأسعار.
-setup_admin.php    إنشاء أول حساب مدير.
-index_patched.html نسخة موقعك بعد ربطها بواجهة PHP.
+index.html و app.js و style.css: واجهة عرض الأسعار.
+admin.html و admin.js: لوحة دخول المدير وتحديث الأسعار.
+config.js: إعدادات الاتصال.
+database.sql: جداول الملحمة والمنتجات والسياسات الأمنية.
 
-التركيب:
-1. خذ نسخة احتياطية من الموقع.
-2. أنشئ قاعدة MySQL ثم استورد database.sql في phpMyAdmin.
-3. عدّل DB_HOST وDB_NAME وDB_USER وDB_PASS في config.php.
-4. ارفع config.php وadmin.php وsetup_admin.php ومجلد api إلى جذر الموقع.
-5. افتح /setup_admin.php وأنشئ حساب المدير بكلمة مرور قوية.
-6. احذف setup_admin.php فوراً بعد إنشاء الحساب.
-7. استبدل ملف الصفحة الحالية بمحتوى index_patched.html (أو ارفعها باسم الصفحة الرئيسية).
-8. افتح /admin.php لتعديل الأسعار.
+أولاً: إعداد Supabase
+1. أنشئ مشروعاً في Supabase.
+2. افتح SQL Editor والصق database.sql كاملاً ثم Run.
+3. من Authentication > Users أنشئ مستخدماً للمدير ببريدك وكلمة مرور قوية.
+4. انسخ UUID لهذا المستخدم.
+5. في SQL Editor نفّذ:
+   insert into public.bouda_admins(user_id) values ('ضع-UUID-هنا');
 
-اترك خانة السعر فارغة حتى يظهر للزوار "السعر في المحل".
-الأسعار الافتراضية من ملف HTML المرسل وليست أسعار سوق مقترحة.
-يلزم PHP مع PDO MySQL.
+ثانياً: ربط الموقع
+1. من Project Settings > API انسخ Project URL و Publishable key.
+2. افتح config.js واستبدل القيم الافتراضية.
+3. استخدم Publishable key فقط. لا تضع service_role أو Secret key في ملفات الموقع.
+
+ثالثاً: GitHub Pages
+1. ارفع جميع الملفات إلى جذر مستودع boucheriebouda.github.io.
+2. فعّل Settings > Pages > Deploy from a branch > main > /(root).
+3. افتح https://boucheriebouda.github.io/
+4. لوحة الإدارة: https://boucheriebouda.github.io/admin.html
+
+الأمان:
+- لا تفعّل تسجيل المستخدمين العام من أجل الإدارة.
+- لا تشارك كلمة مرور المدير أو مفاتيح Supabase السرية.
+- لا تحذف سياسات RLS ولا تعطّلها.
+- يمكن للزوار قراءة الأسعار فقط، أما التعديل فمسموح لحساب موجود في bouda_admins.
+- أسماء الجداول تبدأ بـ bouda_ كي لا تتعارض مع OUEDY products أو stores.
+
+تنبيه: قاعدة بيانات Supabase مستقلة عن MySQL في AwardSpace. لا تنفذ SQL هذا في قاعدة OUEDY الحالية.
